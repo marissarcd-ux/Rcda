@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Redwood Coast Design Invoice Print Update</title>
+<style>
+/*
+PASTE THIS CSS INTO YOUR CURRENT APP <style> SECTION.
+It only changes the printed invoice layout.
+*/
+
+:root{
+  --rcd-blue:#d9eef7;
+  --rcd-border:#222;
+  --rcd-text:#111;
+}
+
+.invoice-print{
+  display:none;
+  background:#fff;
+  color:var(--rcd-text);
+  font-family:Arial, Helvetica, sans-serif;
+  width:8.5in;
+  min-height:11in;
+  padding:.45in;
+  margin:0 auto;
+}
+
+.invoice-header{
+  display:grid;
+  grid-template-columns:1.5fr .8fr;
+  gap:18px;
+  align-items:start;
+  border-bottom:2px solid var(--rcd-border);
+  padding-bottom:12px;
+}
+
+.invoice-business h1{
+  margin:0;
+  font-size:25px;
+  letter-spacing:.5px;
+}
+
+.invoice-business .script{
+  font-family:Georgia, serif;
+  font-style:italic;
+  font-size:17px;
+  margin:3px 0 8px;
+}
+
+.invoice-business p,
+.invoice-meta p,
+.invoice-footer p{
+  margin:2px 0;
+  font-size:12px;
+}
+
+.invoice-title{
+  background:var(--rcd-blue);
+  border:1.5px solid var(--rcd-border);
+  text-align:center;
+  padding:12px;
+}
+
+.invoice-title h2{
+  margin:0;
+  font-size:28px;
+  letter-spacing:1px;
+}
+
+.invoice-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin:18px 0;
+}
+
+.invoice-box{
+  border:1.5px solid var(--rcd-border);
+}
+
+.invoice-box h3{
+  margin:0;
+  padding:7px 9px;
+  background:var(--rcd-blue);
+  border-bottom:1.5px solid var(--rcd-border);
+  font-size:13px;
+}
+
+.invoice-box .box-body{
+  padding:9px;
+  min-height:72px;
+  font-size:12px;
+}
+
+.invoice-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:8px;
+  font-size:12px;
+}
+
+.invoice-table th{
+  background:var(--rcd-blue);
+  border:1.5px solid var(--rcd-border);
+  padding:8px;
+  text-align:left;
+}
+
+.invoice-table td{
+  border:1.5px solid var(--rcd-border);
+  padding:8px;
+  vertical-align:top;
+}
+
+.invoice-table th:nth-child(2),
+.invoice-table th:nth-child(3),
+.invoice-table th:nth-child(4),
+.invoice-table td:nth-child(2),
+.invoice-table td:nth-child(3),
+.invoice-table td:nth-child(4){
+  text-align:right;
+  width:90px;
+}
+
+.invoice-totals{
+  width:280px;
+  margin:16px 0 0 auto;
+  border-collapse:collapse;
+  font-size:12px;
+}
+
+.invoice-totals td{
+  border:1.5px solid var(--rcd-border);
+  padding:8px;
+}
+
+.invoice-totals td:first-child{
+  background:var(--rcd-blue);
+  font-weight:bold;
+}
+
+.invoice-totals .grand-total td{
+  font-size:15px;
+  font-weight:bold;
+}
+
+.invoice-footer{
+  text-align:center;
+  margin-top:42px;
+  border-top:2px solid var(--rcd-border);
+  padding-top:14px;
+}
+
+.invoice-footer h2{
+  margin:12px 0 0;
+  font-size:22px;
+  letter-spacing:1px;
+}
+
+@media print{
+  body *{
+    visibility:hidden !important;
+  }
+
+  .invoice-print,
+  .invoice-print *{
+    visibility:visible !important;
+  }
+
+  .invoice-print{
+    display:block !important;
+    position:absolute;
+    left:0;
+    top:0;
+    width:8.5in;
+    min-height:11in;
+    padding:.45in;
+    box-shadow:none;
+  }
+
+  @page{
+    size:letter;
+    margin:0;
+  }
+}
+</style>
+</head>
+<body>
+
+<!--
+PASTE THIS HTML NEAR THE BOTTOM OF YOUR CURRENT APP, BEFORE </body>.
+Your existing Print Invoice button can call: window.print()
+-->
+
+<section id="printInvoice" class="invoice-print">
+  <div class="invoice-header">
+    <div class="invoice-business">
+      <h1>REDWOOD COAST DESIGN</h1>
+      <div class="script">Custom Apparel & Design</div>
+      <p>Marissa Hardwick</p>
+      <p>Phone: (707) 845-8485</p>
+      <p>Email: redwoodcoastdesign@gmail.com</p>
+    </div>
+
+    <div class="invoice-title">
+      <h2>INVOICE</h2>
+      <div class="invoice-meta">
+        <p><strong>Date:</strong> <span id="printInvoiceDate"></span></p>
+        <p><strong>Invoice #:</strong> <span id="printInvoiceNumber"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="invoice-grid">
+    <div class="invoice-box">
+      <h3>BILL TO</h3>
+      <div class="box-body">
+        <div id="printBillTo"></div>
+      </div>
+    </div>
+
+    <div class="invoice-box">
+      <h3>ORDER INFO</h3>
+      <div class="box-body">
+        <div><strong>Order/Event:</strong> <span id="printOrderName"></span></div>
+        <div><strong>Wholesale:</strong> <span id="printWholesale"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <table class="invoice-table">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th>Price</th>
+        <th>Qty</th>
+        <th>Amount Due</th>
+      </tr>
+    </thead>
+    <tbody id="printInvoiceItems">
+      <tr>
+        <td>Example Hoodie - Black - Youth Medium</td>
+        <td>$25.00</td>
+        <td>1</td>
+        <td>$25.00</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="invoice-totals">
+    <tr>
+      <td>Subtotal</td>
+      <td id="printSubtotal">$0.00</td>
+    </tr>
+    <tr>
+      <td>Sales Tax</td>
+      <td id="printTax">$0.00</td>
+    </tr>
+    <tr class="grand-total">
+      <td>Total</td>
+      <td id="printTotal">$0.00</td>
+    </tr>
+  </table>
+
+  <div class="invoice-footer">
+    <p>If you have any questions concerning this invoice, please contact</p>
+    <p>Marissa Hardwick at (707) 845-8485</p>
+    <p>or email redwoodcoastdesign@gmail.com</p>
+    <h2>THANK YOU FOR YOUR BUSINESS!</h2>
+  </div>
+</section>
+
+<script>
+/*
+PASTE THIS JAVASCRIPT INTO YOUR CURRENT APP <script> SECTION.
+Then call printStyledInvoice(invoiceObject) from your existing invoice print button.
+*/
+
+function money(value){
+  return Number(value || 0).toLocaleString("en-US", {
+    style:"currency",
+    currency:"USD"
+  });
+}
+
+function printStyledInvoice(invoice){
+  const isWholesale = !!invoice.wholesale;
+  const taxRate = Number(invoice.taxRate ?? 0.0825);
+
+  const items = invoice.items || [];
+  const subtotal = items.reduce((sum, item) => {
+    return sum + (Number(item.price || 0) * Number(item.qty || 0));
+  }, 0);
+
+  const tax = isWholesale ? 0 : subtotal * taxRate;
+  const total = subtotal + tax;
+
+  document.getElementById("printInvoiceDate").textContent =
+    invoice.date || new Date().toLocaleDateString();
+
+  document.getElementById("printInvoiceNumber").textContent =
+    invoice.invoiceNumber || "";
+
+  document.getElementById("printBillTo").innerHTML =
+    [
+      invoice.customerName,
+      invoice.organization,
+      invoice.customerPhone,
+      invoice.customerEmail
+    ].filter(Boolean).map(x => `<div>${x}</div>`).join("");
+
+  document.getElementById("printOrderName").textContent =
+    invoice.orderName || "";
+
+  document.getElementById("printWholesale").textContent =
+    isWholesale ? "Yes - No Sales Tax" : "No";
+
+  document.getElementById("printInvoiceItems").innerHTML = items.map(item => {
+    const description = [
+      item.item,
+      item.color,
+      item.size,
+      item.notes
+    ].filter(Boolean).join(" - ");
+
+    const lineTotal = Number(item.price || 0) * Number(item.qty || 0);
+
+    return `
+      <tr>
+        <td>${description}</td>
+        <td>${money(item.price)}</td>
+        <td>${Number(item.qty || 0)}</td>
+        <td>${money(lineTotal)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("printSubtotal").textContent = money(subtotal);
+  document.getElementById("printTax").textContent = isWholesale ? "Wholesale" : money(tax);
+  document.getElementById("printTotal").textContent = money(total);
+
+  window.print();
+}
+
+/*
+TEST BUTTON EXAMPLE:
+Remove this from your real app if you do not need it.
+*/
+function testPrintInvoice(){
+  printStyledInvoice({
+    invoiceNumber:"1001",
+    date:new Date().toLocaleDateString(),
+    customerName:"Customer Name",
+    organization:"Team / Organization",
+    orderName:"Custom Apparel Order",
+    wholesale:false,
+    taxRate:0.0825,
+    items:[
+      { item:"Hoodie", color:"Black", size:"Youth Medium", qty:2, price:35 },
+      { item:"Crewneck", color:"Ash", size:"Adult Large", qty:1, price:30 }
+    ]
+  });
+}
+</script>
+
+<button onclick="testPrintInvoice()">Test Print Invoice</button>
+
+</body>
+</html>
